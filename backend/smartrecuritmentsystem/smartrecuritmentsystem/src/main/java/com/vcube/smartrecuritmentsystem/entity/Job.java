@@ -18,7 +18,7 @@ public class Job {
 
     // The recruiter who posted this job opening
     @ManyToOne
-    @JoinColumn(name = "recruiter_id", nullable = false)
+    @JoinColumn(name = "recruiter_id",referencedColumnName = "id", nullable = false)
     private User recruiter;
 
     @Column(nullable = false)

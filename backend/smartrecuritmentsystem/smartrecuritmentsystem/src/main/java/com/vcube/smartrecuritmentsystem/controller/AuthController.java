@@ -10,6 +10,7 @@ import com.vcube.smartrecuritmentsystem.dto.LoginRequest;
 import com.vcube.smartrecuritmentsystem.dto.RegisterRequest;
 import com.vcube.smartrecuritmentsystem.service.AuthService;
 
+@CrossOrigin(origins="http://localhost:5173")
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {

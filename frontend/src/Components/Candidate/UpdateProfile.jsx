@@ -139,17 +139,12 @@ const UpdateProfile = () => {
               onChange={handleChange} placeholder="Your education details" style={styles.input} />
           </div>
 
-          <div style={styles.field}>
-            <label style={styles.label}>Resume URL</label>
-            <input type="url" name="resumeUrl" value={formData.resumeUrl}
-              onChange={handleChange} placeholder="https://link-to-your-resume.pdf" style={styles.input} />
-          </div>
 
           <div style={styles.buttonGroup}>
             <button type="submit" disabled={loading} style={styles.button}>
               {loading ? "Updating..." : "Update Profile"}
             </button>
-            <button type="button" onClick={() => navigate("/profile")}
+            <button type="button" onClick={() => navigate("/candprofile")}
               style={{ ...styles.button, backgroundColor: "#6c757d" }}>
               Cancel
             </button>

@@ -39,7 +39,7 @@ const Login = () => {
       }
 
       alert("Login successful!");
-      navigate("/profile");
+      navigate("/candprofile");
     } catch (err) {
       setError(
         err.response?.data?.message ||
