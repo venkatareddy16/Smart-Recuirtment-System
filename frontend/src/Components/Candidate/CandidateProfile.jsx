@@ -96,18 +96,7 @@ const CandidateProfile = () => {
           <strong>Education:</strong>
           <span>{profile?.education || "N/A"}</span>
         </div>
-        <div style={styles.infoRow}>
-          <strong>Resume:</strong>
-          <span>
-            {profile?.resumeUrl ? (
-              <a href={profile.resumeUrl} target="_blank" rel="noreferrer">
-                View Resume
-              </a>
-            ) : (
-              "N/A"
-            )}
-          </span>
-        </div>
+      
 
         <div style={styles.buttonGroup}>
           <button onClick={() => navigate("/update-profile")} style={styles.button}>
