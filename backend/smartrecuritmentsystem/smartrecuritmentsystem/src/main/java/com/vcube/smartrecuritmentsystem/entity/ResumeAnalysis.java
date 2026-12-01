@@ -48,4 +48,88 @@ public class ResumeAnalysis {
     private String improvementSuggestions;
 
     private LocalDateTime analyzedAt = LocalDateTime.now();
+
+	public Long getId() {
+		return id;
+	}
+
+	public void setId(Long id) {
+		this.id = id;
+	}
+
+	public Application getApplication() {
+		return application;
+	}
+
+	public void setApplication(Application application) {
+		this.application = application;
+	}
+
+	public Double getMatchScore() {
+		return matchScore;
+	}
+
+	public void setMatchScore(Double matchScore) {
+		this.matchScore = matchScore;
+	}
+
+	public String getExtractedSkills() {
+		return extractedSkills;
+	}
+
+	public void setExtractedSkills(String extractedSkills) {
+		this.extractedSkills = extractedSkills;
+	}
+
+	public String getMissingSkills() {
+		return missingSkills;
+	}
+
+	public void setMissingSkills(String missingSkills) {
+		this.missingSkills = missingSkills;
+	}
+
+	public String getStrengths() {
+		return strengths;
+	}
+
+	public void setStrengths(String strengths) {
+		this.strengths = strengths;
+	}
+
+	public String getWeaknesses() {
+		return weaknesses;
+	}
+
+	public void setWeaknesses(String weaknesses) {
+		this.weaknesses = weaknesses;
+	}
+
+	public String getInterviewQuestions() {
+		return interviewQuestions;
+	}
+
+	public void setInterviewQuestions(String interviewQuestions) {
+		this.interviewQuestions = interviewQuestions;
+	}
+
+	public String getImprovementSuggestions() {
+		return improvementSuggestions;
+	}
+
+	public void setImprovementSuggestions(String improvementSuggestions) {
+		this.improvementSuggestions = improvementSuggestions;
+	}
+
+	public LocalDateTime getAnalyzedAt() {
+		return analyzedAt;
+	}
+
+	public void setAnalyzedAt(LocalDateTime analyzedAt) {
+		this.analyzedAt = analyzedAt;
+	}
+    
+    
+    
+    
 }
