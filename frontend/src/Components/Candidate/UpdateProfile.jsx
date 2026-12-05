@@ -1,55 +1,65 @@
-import React, { useState, useEffect } from "react";
-import CandidateService from "../../services/CandidateService";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import * as CandidateServiceModule from "../../services/CandidateService";
+import api from "../../services/api";
+import "./UpdateProfile.css";
 
-const UpdateProfile = () => {
+export default function UpdateProfile() {
   const navigate = useNavigate();
-  const userId = localStorage.getItem("userId");
+
+  const userId =
+    localStorage.getItem("userId") ||
+    JSON.parse(localStorage.getItem("user") || "{}").id;
+  const username = localStorage.getItem("username") || "Candidate";
 
   const [formData, setFormData] = useState({
-    name: "",
-    email: "",
+    title: "",
     phone: "",
+    experienceYears: "",
     skills: "",
-    experience: "",
-    education: "",
-    resumeUrl: "",
   });
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [fetching, setFetching] = useState(true);
 
-  // Pre-fill form with existing profile data
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [successMsg, setSuccessMsg] = useState("");
+  const [errorMsg, setErrorMsg] = useState("");
+
   useEffect(() => {
-    if (!userId) {
-      setError("No userId found. Please login first.");
-      setFetching(false);
-      return;
-    }
+    loadCurrentProfile();
+  }, []);
 
-    const fetchProfile = async () => {
-      try {
-        const response = await CandidateService.getProfile(userId);
-        const data = response.data;
-        setFormData({
-          name: data.name || "",
-          email: data.email || "",
-          phone: data.phone || "",
-          skills: Array.isArray(data.skills) ? data.skills.join(", ") : data.skills || "",
-          experience: data.experience || "",
-          education: data.education || "",
-          resumeUrl: data.resumeUrl || "",
-        });
-      } catch (err) {
-        console.log("Could not pre-fill profile:", err);
-      } finally {
-        setFetching(false);
+  const loadCurrentProfile = async () => {
+    setLoading(true);
+    try {
+      const service = CandidateServiceModule.default || CandidateServiceModule;
+      let res;
+
+      if (typeof service.getProfile === "function") {
+        res = await service.getProfile(userId);
+      } else if (typeof service.getCandidateProfile === "function") {
+        res = await service.getCandidateProfile(userId);
+      } else if (typeof service.getCandidateById === "function") {
+        res = await service.getCandidateById(userId);
+      } else {
+        res = await api.get("/candidates/profile");
       }
-    };
 
-    fetchProfile();
-  }, [userId]);
+      const data = res.data || {};
+      setFormData({
+        title: data.title || "",
+        phone: data.phone || "",
+        experienceYears:
+          data.experienceYears !== null && data.experienceYears !== undefined
+            ? String(data.experienceYears)
+            : "",
+        skills: data.skills || "",
+      });
+    } catch (err) {
+      console.error("Failed to pre-fill profile:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -57,133 +67,169 @@ const UpdateProfile = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setLoading(true);
-    setError("");
-    setMessage("");
+    setSaving(true);
+    setSuccessMsg("");
+    setErrorMsg("");
 
     try {
+      const service = CandidateServiceModule.default || CandidateServiceModule;
       const payload = {
-        ...formData,
-        skills: formData.skills
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean),
+        phone: formData.phone,
+        title: formData.title,
+        experienceYears:
+          formData.experienceYears === ""
+            ? 0
+            : Number(formData.experienceYears),
+        skills: formData.skills,
       };
 
-      const response = await CandidateService.updateProfile(userId, payload);
-      console.log("Update response:", response.data);
-      setMessage("Profile updated successfully!");
-      setTimeout(() => navigate("/profile"), 1500);
+      if (typeof service.updateProfile === "function") {
+        await service.updateProfile(payload, userId);
+      } else if (typeof service.updateCandidateProfile === "function") {
+        await service.updateCandidateProfile(userId, payload);
+      } else {
+        await api.put("/candidates/update", payload);
+      }
+
+      setSuccessMsg("Profile updated successfully! Redirecting...");
+      setTimeout(() => {
+        navigate("/candprofile");
+      }, 1200);
     } catch (err) {
-      setError(
-        err.response?.data?.message || err.response?.data || "Failed to update profile."
+      console.error("Update error:", err);
+      setErrorMsg(
+        err.response?.data?.message ||
+          "Failed to update profile. Check your backend endpoint."
       );
     } finally {
-      setLoading(false);
+      setSaving(false);
     }
   };
 
-  if (fetching) {
-    return (
-      <div style={styles.container}>
-        <div style={styles.card}>
-          <p style={{ textAlign: "center" }}>⏳ Loading profile data...</p>
-        </div>
-      </div>
-    );
-  }
+  const parsedSkills = formData.skills
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
 
   return (
-    <div style={styles.container}>
-      <div style={styles.card}>
-        <h2 style={styles.title}>✏️ Update Profile</h2>
+    <div className="update-profile-page">
+      {/* HERO BANNER */}
+      <header className="update-hero">
+        <div className="update-hero-user">👤 @{username}</div>
+        <h1>Update Your Profile</h1>
+        <p>Keep your headline, experience, and skills up to date</p>
+      </header>
 
-        {message && <div style={styles.success}>{message}</div>}
-        {error && <div style={styles.error}>{error}</div>}
+      {/* FORM CARD */}
+      <div className="update-card">
+        <div className="update-top-bar">
+          <button
+            type="button"
+            className="back-btn"
+            onClick={() => navigate("/candprofile")}
+          >
+            ← Back to Job Dashboard
+          </button>
+          <span style={{ fontSize: "13px", color: "#64748b", fontWeight: 600 }}>
+            Username: @{username}
+          </span>
+        </div>
 
-        <form onSubmit={handleSubmit}>
-          <div style={styles.field}>
-            <label style={styles.label}>Full Name</label>
-            <input type="text" name="name" value={formData.name}
-              onChange={handleChange} placeholder="Your full name" style={styles.input} />
-          </div>
+        {successMsg && <div className="alert-success">✅ {successMsg}</div>}
+        {errorMsg && <div className="alert-error">❌ {errorMsg}</div>}
 
-          <div style={styles.field}>
-            <label style={styles.label}>Email</label>
-            <input type="email" name="email" value={formData.email}
-              onChange={handleChange} placeholder="Your email" style={styles.input} />
-          </div>
+        {loading ? (
+          <p style={{ textAlign: "center", padding: "30px" }}>
+            Loading your profile data...
+          </p>
+        ) : (
+          <form onSubmit={handleSubmit}>
+            <div className="form-grid">
+              <div className="form-group full-width">
+                <label className="form-label">Professional Headline (Title)</label>
+                <input
+                  type="text"
+                  name="title"
+                  className="form-control"
+                  placeholder="e.g. Full Stack Java Developer"
+                  value={formData.title}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
 
-          <div style={styles.field}>
-            <label style={styles.label}>Phone</label>
-            <input type="text" name="phone" value={formData.phone}
-              onChange={handleChange} placeholder="Your phone number" style={styles.input} />
-          </div>
+              <div className="form-group">
+                <label className="form-label">Phone Number</label>
+                <input
+                  type="text"
+                  name="phone"
+                  className="form-control"
+                  placeholder="e.g. 9876543210"
+                  value={formData.phone}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
 
-          <div style={styles.field}>
-            <label style={styles.label}>Skills (comma-separated)</label>
-            <input type="text" name="skills" value={formData.skills}
-              onChange={handleChange} placeholder="e.g. Java, React, Python" style={styles.input} />
-          </div>
+              <div className="form-group">
+                <label className="form-label">Experience (Years)</label>
+                <input
+                  type="number"
+                  name="experienceYears"
+                  min="0"
+                  max="50"
+                  className="form-control"
+                  placeholder="e.g. 2"
+                  value={formData.experienceYears}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
 
-          <div style={styles.field}>
-            <label style={styles.label}>Experience</label>
-            <textarea name="experience" value={formData.experience}
-              onChange={handleChange} placeholder="Describe your work experience"
-              rows="3" style={styles.input} />
-          </div>
+              <div className="form-group full-width">
+                <label className="form-label">
+                  Skills (comma-separated)
+                </label>
+                <textarea
+                  name="skills"
+                  rows="3"
+                  className="form-control"
+                  placeholder="e.g. Java, Spring Boot, MySQL, React"
+                  value={formData.skills}
+                  onChange={handleChange}
+                  required
+                />
+                {parsedSkills.length > 0 && (
+                  <div className="skills-preview">
+                    {parsedSkills.map((skill, idx) => (
+                      <span key={idx} className="skill-tag-preview">
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
 
-          <div style={styles.field}>
-            <label style={styles.label}>Education</label>
-            <input type="text" name="education" value={formData.education}
-              onChange={handleChange} placeholder="Your education details" style={styles.input} />
-          </div>
-
-
-          <div style={styles.buttonGroup}>
-            <button type="submit" disabled={loading} style={styles.button}>
-              {loading ? "Updating..." : "Update Profile"}
-            </button>
-            <button type="button" onClick={() => navigate("/candprofile")}
-              style={{ ...styles.button, backgroundColor: "#6c757d" }}>
-              Cancel
-            </button>
-          </div>
-        </form>
+            <div className="update-actions">
+              <button
+                type="submit"
+                className="save-profile-btn"
+                disabled={saving}
+              >
+                {saving ? "Saving Changes..." : "💾 Save Profile"}
+              </button>
+              <button
+                type="button"
+                className="cancel-profile-btn"
+                onClick={() => navigate("/candprofile")}
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        )}
       </div>
     </div>
   );
-};
-
-const styles = {
-  container: {
-    display: "flex", justifyContent: "center", alignItems: "center",
-    minHeight: "100vh", backgroundColor: "#f0f2f5", padding: "20px",
-  },
-  card: {
-    backgroundColor: "#fff", padding: "40px", borderRadius: "12px",
-    boxShadow: "0 4px 20px rgba(0,0,0,0.1)", width: "100%", maxWidth: "520px",
-  },
-  title: { textAlign: "center", marginBottom: "24px", color: "#1a1a2e" },
-  field: { marginBottom: "16px" },
-  label: { display: "block", marginBottom: "6px", fontWeight: "600", color: "#333", fontSize: "14px" },
-  input: {
-    width: "100%", padding: "10px 12px", border: "1px solid #ddd",
-    borderRadius: "8px", fontSize: "14px", boxSizing: "border-box", fontFamily: "inherit",
-  },
-  buttonGroup: { display: "flex", gap: "12px", marginTop: "8px" },
-  button: {
-    flex: 1, padding: "12px", backgroundColor: "#4361ee", color: "#fff",
-    border: "none", borderRadius: "8px", fontSize: "14px", cursor: "pointer", fontWeight: "600",
-  },
-  success: {
-    backgroundColor: "#d4edda", color: "#155724", padding: "10px",
-    borderRadius: "8px", marginBottom: "16px", textAlign: "center",
-  },
-  error: {
-    backgroundColor: "#f8d7da", color: "#721c24", padding: "10px",
-    borderRadius: "8px", marginBottom: "16px", textAlign: "center",
-  },
-};
-
-export default UpdateProfile;
+}
