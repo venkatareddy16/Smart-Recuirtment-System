@@ -15,5 +15,5 @@ public interface ApplicationRepo extends JpaRepository<Application, Long> {
     
     // Prevent duplicate applications for the same job
     boolean existsByJobIdAndCandidateId(Long jobId, Long candidateId);
-    
+
 }
