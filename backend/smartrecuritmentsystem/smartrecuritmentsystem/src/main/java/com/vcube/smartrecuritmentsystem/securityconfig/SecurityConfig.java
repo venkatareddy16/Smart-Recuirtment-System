@@ -69,6 +69,8 @@ public class SecurityConfig {
                 .requestMatchers("/api/applications/my-applications").hasRole("CANDIDATE")
                 .requestMatchers("/api/ai/**").hasRole("CANDIDATE")
                 
+
+              
                 // D.Application permissions
                 .requestMatchers(HttpMethod.POST, "/api/applications/apply/**").hasRole("CANDIDATE")
                 .requestMatchers(HttpMethod.GET, "/api/applications/candidate/**").hasRole("CANDIDATE")
