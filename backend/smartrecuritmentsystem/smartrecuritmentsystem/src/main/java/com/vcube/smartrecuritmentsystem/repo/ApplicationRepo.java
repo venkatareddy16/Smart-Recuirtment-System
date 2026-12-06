@@ -11,4 +11,6 @@ public interface ApplicationRepo extends JpaRepository<Application, Long> {
     List<Application> findByJobId(Long jobId);
     // Find all jobs a specific candidate applied for
     List<Application> findByCandidateId(Long candidateId);
+    
+	boolean existsByJobIdAndCandidateId(Long jobid, Long candidateId);
 }
