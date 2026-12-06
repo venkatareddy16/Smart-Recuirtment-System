@@ -68,6 +68,15 @@ public class SecurityConfig {
                 .requestMatchers("/api/applications/apply/**").hasRole("CANDIDATE")
                 .requestMatchers("/api/applications/my-applications").hasRole("CANDIDATE")
                 .requestMatchers("/api/ai/**").hasRole("CANDIDATE")
+                
+                // D. Application permissions
+                .requestMatchers(HttpMethod.POST, "/api/applications/apply/**").hasRole("CANDIDATE")
+                .requestMatchers(HttpMethod.GET, "/api/applications/candidate/**").hasRole("CANDIDATE")
+                .requestMatchers(HttpMethod.PUT, "/api/applications/update/**").hasRole("CANDIDATE")
+                .requestMatchers(HttpMethod.DELETE, "/api/applications/delete/**").hasRole("CANDIDATE")
+                .requestMatchers(HttpMethod.GET, "/api/applications/job/**").hasRole("RECRUITER")
+                .requestMatchers(HttpMethod.PATCH, "/api/applications/*/status").hasRole("RECRUITER")
+                .requestMatchers(HttpMethod.GET, "/api/applications/**").authenticated()
 
                 // D. ANY OTHER ENDPOINT MUST BE AUTHENTICATED
                 .anyRequest().authenticated()
