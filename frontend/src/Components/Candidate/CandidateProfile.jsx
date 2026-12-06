@@ -7,6 +7,7 @@ import {
   getJobById,
   getJobsByRecruiter,
 } from "../../services/JobService";
+import { applyForJob } from "../../services/ApplicationService";
 import "./CandidateProfile.css";
 
 export default function CandidateProfile() {
@@ -36,9 +37,15 @@ export default function CandidateProfile() {
   const [recruiterInput, setRecruiterInput] = useState("");
   const [activeRecruiterFilter, setActiveRecruiterFilter] = useState(null);
 
-  // Single Job Modal (Route 2: GET /api/jobs/{id})
+  // Single Job Modal (GET /jobs/{id})
   const [selectedJob, setSelectedJob] = useState(null);
   const [jobModalLoading, setJobModalLoading] = useState(false);
+
+  // Apply Job Modal (POST /applications/apply/{jobId})
+  const [applyJobTarget, setApplyJobTarget] = useState(null);
+  const [resumeFile, setResumeFile] = useState(null);
+  const [coverNote, setCoverNote] = useState("");
+  const [applying, setApplying] = useState(false);
 
   useEffect(() => {
     fetchAllOpenJobs();
@@ -129,6 +136,36 @@ export default function CandidateProfile() {
     }
   };
 
+  const openApplyModal = (job) => {
+    setApplyJobTarget(job);
+    setResumeFile(null);
+    setCoverNote("");
+  };
+
+  const handleApplySubmit = async (e) => {
+    e.preventDefault();
+    if (!userId) {
+      alert("User ID missing. Please log in again.");
+      return;
+    }
+    setApplying(true);
+    try {
+      await applyForJob(applyJobTarget.id, userId, resumeFile, coverNote);
+      alert(`Applied to "${applyJobTarget.title}" successfully!`);
+      setApplyJobTarget(null);
+      navigate("/my-applications");
+    } catch (err) {
+      alert(
+        err.response?.data?.message ||
+          err.response?.data ||
+          "Failed to apply (you may have already applied to this job)."
+      );
+      console.error(err);
+    } finally {
+      setApplying(false);
+    }
+  };
+
   const applySearchFilters = (e) => {
     if (e) e.preventDefault();
     const filtered = allJobs.filter((job) => {
@@ -201,7 +238,6 @@ export default function CandidateProfile() {
     )
   ).slice(0, 12);
 
-  // Username comes from login details (localStorage) or profile.user.username
   const username = storedUsername || profile?.user?.username || "Candidate";
 
   return (
@@ -222,6 +258,10 @@ export default function CandidateProfile() {
           >
             All Jobs
           </button>
+
+          <Link to="/my-applications" className="nav-link-btn">
+            My Applications
+          </Link>
 
           <button className="my-profile-btn" onClick={handleOpenProfile}>
             <span>👤</span>
@@ -277,7 +317,6 @@ export default function CandidateProfile() {
       <main className="naukri-main">
         {/* LEFT SIDEBAR: RECRUITER ROUTE + SKILL TAGS */}
         <aside>
-          {/* Route 3: GET /api/jobs/recruiter/{recruiterId} */}
           <div className="sidebar-card">
             <h3 className="sidebar-title">🏢 Jobs by Recruiter</h3>
             <form
@@ -424,7 +463,16 @@ export default function CandidateProfile() {
                     </div>
 
                     <div className="job-card-actions">
-                      {/* Route 2: GET /api/jobs/{id} */}
+                      <button
+                        className="btn-primary-sm"
+                        style={{
+                          background: "linear-gradient(135deg, #16a34a, #059669)",
+                        }}
+                        onClick={() => openApplyModal(job)}
+                      >
+                        🚀 Apply Now
+                      </button>
+
                       <button
                         className="btn-primary-sm"
                         onClick={() => handleViewJobDetails(job.id)}
@@ -432,7 +480,6 @@ export default function CandidateProfile() {
                         View Details
                       </button>
 
-                      {/* Route 3: GET /api/jobs/recruiter/{recruiterId} */}
                       {jobRecruiterId && (
                         <button
                           className="btn-purple-sm"
@@ -623,6 +670,20 @@ export default function CandidateProfile() {
                     flexWrap: "wrap",
                   }}
                 >
+                  <button
+                    className="btn-primary-sm"
+                    style={{
+                      background: "linear-gradient(135deg, #16a34a, #059669)",
+                    }}
+                    onClick={() => {
+                      const jobToApply = selectedJob;
+                      setSelectedJob(null);
+                      openApplyModal(jobToApply);
+                    }}
+                  >
+                    🚀 Apply Now
+                  </button>
+
                   {(selectedJob.postedBy?.id || selectedJob.recruiterId) && (
                     <button
                       className="btn-purple-sm"
@@ -645,6 +706,87 @@ export default function CandidateProfile() {
                 </div>
               </>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* APPLY JOB MODAL (POST /api/applications/apply/{jobId}) */}
+      {applyJobTarget && (
+        <div
+          className="overlay-backdrop overlay-center"
+          onClick={() => setApplyJobTarget(null)}
+        >
+          <div className="job-modal" onClick={(e) => e.stopPropagation()}>
+            <h2 style={{ marginTop: 0 }}>Apply for {applyJobTarget.title}</h2>
+            <p style={{ color: "#64748b", fontSize: "14px" }}>
+              📍 {applyJobTarget.location} • 💼 {applyJobTarget.experienceLevel}
+            </p>
+            <form
+              onSubmit={handleApplySubmit}
+              style={{ display: "grid", gap: "14px", marginTop: "14px" }}
+            >
+              <div>
+                <label
+                  style={{
+                    fontWeight: 700,
+                    display: "block",
+                    marginBottom: "6px",
+                  }}
+                >
+                  Upload Resume (.pdf)
+                </label>
+                <input
+                  type="file"
+                  accept=".pdf"
+                  onChange={(e) => setResumeFile(e.target.files[0])}
+                />
+              </div>
+
+              <div>
+                <label
+                  style={{
+                    fontWeight: 700,
+                    display: "block",
+                    marginBottom: "6px",
+                  }}
+                >
+                  Cover Note (Optional)
+                </label>
+                <textarea
+                  rows="4"
+                  placeholder="Write a short note to the recruiter..."
+                  value={coverNote}
+                  onChange={(e) => setCoverNote(e.target.value)}
+                  style={{
+                    width: "100%",
+                    padding: "10px",
+                    borderRadius: "8px",
+                    border: "1px solid #cbd5e1",
+                    boxSizing: "border-box",
+                  }}
+                />
+              </div>
+
+              <div style={{ display: "flex", gap: "10px" }}>
+                <button
+                  type="submit"
+                  disabled={applying}
+                  className="btn-primary-sm"
+                  style={{
+                    background: "linear-gradient(135deg, #16a34a, #059669)",
+                  }}
+                >
+                  {applying ? "Submitting..." : "🚀 Submit Application"}
+                </button>
+                <button
+                  type="button"
+                  className="btn-outline"
+                  onClick={() => setApplyJobTarget(null)}
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
