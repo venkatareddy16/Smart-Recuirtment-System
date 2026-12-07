@@ -51,7 +51,6 @@ export default function RecruiterJobs() {
     }
   };
 
-  // VIEW JOB DETAILS IN MODAL: GET /jobs/{id}
   const handleViewJob = async (id) => {
     setError("");
     try {
@@ -67,7 +66,6 @@ export default function RecruiterJobs() {
     }
   };
 
-  // DELETE JOB: DELETE /jobs/delete/{id}
   const handleDelete = async (id, title) => {
     if (!window.confirm(`Are you sure you want to delete "${title}"?`)) return;
 
@@ -133,7 +131,9 @@ export default function RecruiterJobs() {
         <div className="recruiter-hero-inner">
           <div>
             <h1>Recruiter Dashboard</h1>
-            <p>Manage your job postings — post, view, edit, or delete jobs</p>
+            <p>
+              Manage your job postings, view applicants, edit, or delete jobs
+            </p>
           </div>
           <div className="recruiter-stats-row">
             <div className="stat-box">
@@ -260,7 +260,6 @@ export default function RecruiterJobs() {
                   </div>
 
                   <div className="recruiter-card-actions">
-                    {/* Opens View Modal instead of navigating away */}
                     <button
                       type="button"
                       className="btn-view"
@@ -268,6 +267,22 @@ export default function RecruiterJobs() {
                       onClick={() => handleViewJob(job.id)}
                     >
                       👁 View
+                    </button>
+
+                    <button
+                      type="button"
+                      className="btn-view"
+                      style={{
+                        background: "#f5f3ff",
+                        color: "#6d28d9",
+                        borderColor: "#ddd6fe",
+                        cursor: "pointer",
+                      }}
+                      onClick={() =>
+                        navigate(`/recruiter/jobs/${job.id}/applicants`)
+                      }
+                    >
+                      👥 Applicants
                     </button>
 
                     <button
@@ -372,7 +387,21 @@ export default function RecruiterJobs() {
               {selectedJob.description}
             </p>
 
-            <div style={{ display: "flex", gap: "10px", marginTop: "20px" }}>
+            <div style={{ display: "flex", gap: "10px", marginTop: "20px", flexWrap: "wrap" }}>
+              <button
+                className="btn-view"
+                style={{
+                  background: "#f5f3ff",
+                  color: "#6d28d9",
+                  borderColor: "#ddd6fe",
+                  cursor: "pointer",
+                }}
+                onClick={() =>
+                  navigate(`/recruiter/jobs/${selectedJob.id}/applicants`)
+                }
+              >
+                👥 View Applicants
+              </button>
               <button
                 className="btn-edit"
                 onClick={() => navigate(`/edit-job/${selectedJob.id}`)}
