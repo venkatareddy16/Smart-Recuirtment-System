@@ -4,11 +4,12 @@ package com.vcube.smartrecuritmentsystem.service;
 import java.io.File;
 import java.io.IOException;
 
+import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.springframework.stereotype.Component;
 
-import jdk.internal.loader.Loader;
+
 
 @Component
 public class PdfTextExtractor {
