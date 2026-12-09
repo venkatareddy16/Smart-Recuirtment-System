@@ -183,20 +183,50 @@ export default function MyApplications() {
                   </div>
                 )}
 
-                <div className="app-actions">
-                  <button
-                    className="btn-app-warn"
-                    onClick={() => openEditModal(app)}
-                  >
-                    ✏️ Edit Application
-                  </button>
-                  <button
-                    className="btn-app-danger"
-                    onClick={() => handleDelete(app.id, app.job?.title)}
-                  >
-                    🗑️ Withdraw
-                  </button>
-                </div>
+    
+<div className="app-actions">
+
+  {/* POST - Generate AI Resume Analysis */}
+  <button
+    className="btn-app-primary"
+    onClick={() =>
+      navigate(`/resume-analysis/${app.id}`, {
+        state: { mode: "analyze" }
+      })
+    }
+    disabled={!app.resumeUrl}
+  >
+    🤖 Analyze Resume
+  </button>
+
+  {/* GET - View Existing Resume Analysis */}
+  <button
+    className="btn-app-success"
+    onClick={() =>
+      navigate(`/resume-analysis/${app.id}`, {
+        state: { mode: "view" }
+      })
+    }
+  >
+    📊 View Analysis
+  </button>
+
+  <button
+    className="btn-app-warn"
+    onClick={() => openEditModal(app)}
+  >
+    ✏️ Edit Application
+  </button>
+
+  <button
+    className="btn-app-danger"
+    onClick={() => handleDelete(app.id, app.job?.title)}
+  >
+    🗑️ Withdraw
+  </button>
+
+</div>
+
               </div>
             ))}
           </div>

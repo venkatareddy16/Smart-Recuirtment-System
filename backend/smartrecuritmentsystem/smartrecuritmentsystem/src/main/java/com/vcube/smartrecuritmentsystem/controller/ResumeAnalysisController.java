@@ -2,41 +2,80 @@ package com.vcube.smartrecuritmentsystem.controller;
 
 
 
-import org.springframework.web.bind.annotation.*;
+import java.io.IOException;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.vcube.smartrecuritmentsystem.dto.ResumeAnalysisResponse;
 import com.vcube.smartrecuritmentsystem.entity.ResumeAnalysis;
 import com.vcube.smartrecuritmentsystem.repo.ResumeAnalysisRepo;
-import com.vcube.smartrecuritmentsystem.service.ResumeAnalysisServiceImpl;
+import com.vcube.smartrecuritmentsystem.service.ResumeAnalysisService;
+
 
 @RestController
-@RequestMapping("/resume-analysis")
+@RequestMapping("/api/resume-analysis")
 public class ResumeAnalysisController {
 
-    private final ResumeAnalysisServiceImpl analysisService;
-    private final ResumeAnalysisRepo analysisRepo;
+    private final ResumeAnalysisService resumeAnalysisService;
+    private final ResumeAnalysisRepo resumeAnalysisRepo;
 
     public ResumeAnalysisController(
-            ResumeAnalysisServiceImpl analysisService,
-            ResumeAnalysisRepo analysisRepo) {
+            ResumeAnalysisService resumeAnalysisService,
+            ResumeAnalysisRepo resumeAnalysisRepo) {
 
-        this.analysisService = analysisService;
-        this.analysisRepo = analysisRepo;
+        this.resumeAnalysisService = resumeAnalysisService;
+        this.resumeAnalysisRepo = resumeAnalysisRepo;
     }
 
-    @PostMapping("/analyze/{applicationId}")
-    public ResumeAnalysisResponse analyzeResume(
-            @PathVariable Long applicationId) throws Exception {
+    // Analyze resume
+    @PostMapping("/{applicationId}/analyze")
+    public ResponseEntity<ResumeAnalysisResponse> analyzeResume(
+            @PathVariable Long applicationId) throws IOException {
 
-        return analysisService.analyzeResume(applicationId);
+        ResumeAnalysis analysis =
+                resumeAnalysisService.analyzeResume(applicationId);
+
+        return ResponseEntity.ok(convertToResponse(analysis));
     }
 
+    // Get existing analysis
     @GetMapping("/{applicationId}")
-    public ResumeAnalysis getAnalysis(
+    public ResponseEntity<ResumeAnalysisResponse> getAnalysis(
             @PathVariable Long applicationId) {
 
-        return analysisRepo.findByApplicationId(applicationId)
-                .orElseThrow(() ->
-                        new RuntimeException("Analysis not found"));
+        ResumeAnalysis analysis = resumeAnalysisRepo
+                .findByApplicationId(applicationId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Resume analysis not found"));
+
+        return ResponseEntity.ok(convertToResponse(analysis));
+    }
+
+    // Convert entity into response DTO
+    private ResumeAnalysisResponse convertToResponse(
+            ResumeAnalysis analysis) {
+
+        ResumeAnalysisResponse response =
+                new ResumeAnalysisResponse();
+
+        response.setMatchScore(analysis.getMatchScore());
+        response.setExtractedSkills(analysis.getExtractedSkills());
+        response.setMissingSkills(analysis.getMissingSkills());
+        response.setStrengths(analysis.getStrengths());
+        response.setWeaknesses(analysis.getWeaknesses());
+        response.setInterviewQuestions(
+                analysis.getInterviewQuestions());
+        response.setImprovementSuggestions(
+                analysis.getImprovementSuggestions());
+
+        return response;
     }
 }
