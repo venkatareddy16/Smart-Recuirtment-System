@@ -49,6 +49,7 @@ public class SecurityConfig {
 						// Allow anyone/candidates to browse jobs
 						.requestMatchers(HttpMethod.GET, "/api/jobs/**").permitAll()
 
+
 						// B. RECRUITER ONLY
 						.requestMatchers(HttpMethod.POST, "/api/jobs/**").hasRole("RECRUITER")
 						.requestMatchers(HttpMethod.PUT, "/api/jobs/**").hasRole("RECRUITER")
@@ -56,6 +57,24 @@ public class SecurityConfig {
 						.requestMatchers("/api/applications/job/**").hasRole("RECRUITER")
 						.requestMatchers(HttpMethod.PUT, "/api/applications/*/status").hasRole("RECRUITER")
 						.requestMatchers("/api/analytics/**").hasRole("RECRUITER")
+
+                // C. CANDIDATE ONLY
+                .requestMatchers("/api/candidates/**").hasRole("CANDIDATE")
+                .requestMatchers("/api/applications/apply/**").hasRole("CANDIDATE")
+                .requestMatchers("/api/applications/my-applications").hasRole("CANDIDATE")
+                .requestMatchers("/api/ai/**").hasRole("CANDIDATE")
+                
+
+              
+                // D.Application permissions
+                .requestMatchers(HttpMethod.POST, "/api/applications/apply/**").hasRole("CANDIDATE")
+                .requestMatchers(HttpMethod.GET, "/api/applications/candidate/**").hasRole("CANDIDATE")
+                .requestMatchers(HttpMethod.PUT, "/api/applications/update/**").hasRole("CANDIDATE")
+                .requestMatchers(HttpMethod.DELETE, "/api/applications/delete/**").hasRole("CANDIDATE")
+                .requestMatchers(HttpMethod.GET, "/api/applications/job/**").hasRole("RECRUITER")
+                .requestMatchers(HttpMethod.PATCH, "/api/applications/*/status").hasRole("RECRUITER")
+                .requestMatchers(HttpMethod.GET, "/api/applications/**").authenticated()
+
 
 						// C. CANDIDATE ONLY
 						.requestMatchers("/api/candidates/**").hasRole("CANDIDATE")
