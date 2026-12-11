@@ -17,7 +17,7 @@ public class ResumeAnalysis {
 
     // Links this AI analysis directly to the specific job application
     @OneToOne
-    @JoinColumn(name = "application_id", nullable = false)
+    @JoinColumn(name = "application_id",referencedColumnName="id",nullable = false)
     private Application application;
 
     // AI Feature 2: Job-Description Match Score (e.g., 85.5%)

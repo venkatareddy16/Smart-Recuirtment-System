@@ -188,6 +188,18 @@ export default function JobApplicants() {
                   )}
 
                   <div className="app-actions">
+
+                     {/* GET - View Previously Generated AI Analysis */}
+  <button
+    className="btn-app-primary"
+    onClick={() =>
+      navigate(`/recruiter/resume-analysis/${app.id}`)
+    }
+    disabled={!app.resumeUrl}
+  >
+    📊 View AI Analysis
+  </button>
+
                     <button
                       className="btn-app-success"
                       onClick={() => handleStatusChange(app.id, "SHORTLISTED")}

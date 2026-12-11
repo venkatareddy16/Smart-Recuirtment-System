@@ -18,12 +18,12 @@ public class Application {
 
     // The job the candidate is applying for
     @ManyToOne
-    @JoinColumn(name = "job_id", nullable = false)
+    @JoinColumn(name = "job_id",referencedColumnName="id", nullable = false)
     private Job job;
 
     // The candidate who applied
     @ManyToOne
-    @JoinColumn(name = "candidate_id", nullable = false)
+    @JoinColumn(name = "candidate_id",referencedColumnName="id", nullable = false)
     private Candidate candidate;
 
     // Path or filename of the PDF resume uploaded for THIS specific job application

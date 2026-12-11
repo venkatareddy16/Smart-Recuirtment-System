@@ -1,5 +1,5 @@
-package com.vcube.smartrecuritmentsystem.service;
 
+package com.vcube.smartrecuritmentsystem.service;
 
 import java.io.File;
 import java.io.IOException;
@@ -9,24 +9,33 @@ import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.springframework.stereotype.Component;
 
+
+
 @Component
 public class PdfTextExtractor {
 
-    public String extractText(String filePath) throws IOException {
+    public String extractText(String fileName) throws IOException {
     	
-    	
-    	String actualFileName = filePath.substring(filePath.indexOf("_") + 1);
-    	
-    	String downloadPath = System.getProperty("user.home")
+    	  // Remove UUID prefix from filename
+        String actualFileName = fileName.substring(
+                fileName.indexOf("_") + 1
+        );
+
+
+        // Get Downloads folder path
+        String downloadPath = System.getProperty("user.home")
                 + File.separator + "Downloads"
                 + File.separator + actualFileName;
 
+        // Locate the PDF file
         File file = new File(downloadPath);
 
+        // Check whether PDF exists
         if (!file.exists()) {
             throw new IOException("Resume PDF not found: " + downloadPath);
         }
 
+        // Load PDF and extract text
         try (PDDocument document = Loader.loadPDF(file)) {
 
             PDFTextStripper stripper = new PDFTextStripper();
