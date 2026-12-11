@@ -210,7 +210,7 @@ http://localhost:5173
 ## Contributors
 
 - Backend Development: Venkata Reddy
-- Frontend Development: Project Teammate
+- Frontend Development: V.Bharghav Reddy
 
 ## Repository
 
